@@ -76,3 +76,18 @@ id_ed25519
 **/*.tar.gz
 **/*.tar.zst
 **/SHA256SUMS.generated
+
+# Python bytecode caches (a committed .pyc prompted this rule)
+__pycache__/
+*.pyc
+*.pyo
+
+# Compiled objects and debug symbols
+*.o
+*.obj
+*.pdb
+
+# NOTE: dist/uat*/bin/*.exe are intentionally NOT ignored.
+# They are part of the shipped UAT package and are referenced by the
+# getting-started, troubleshooting and user-guide documents plus the
+# start/open/precheck launcher scripts. See docs/DOCUMENTATION-MANIFEST.txt.

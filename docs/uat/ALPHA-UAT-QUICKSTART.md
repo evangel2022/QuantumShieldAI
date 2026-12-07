@@ -35,7 +35,7 @@ start-uat.cmd
 
 It will:
 
-1. generate fresh test credentials (`dist/uat/.env.uat`),
+1. generate fresh test credentials (`dist/uat-002/.env.uat`),
 2. create a test encryption key and install it with correct permissions,
 3. start PostgreSQL and the daemon,
 4. apply the database schema,
@@ -117,7 +117,7 @@ Shows container state, the image digest, and the daemon health report.
 diagnose-uat.cmd
 ```
 
-This writes a **sanitized** report into `dist/uat/diagnostics/`. It automatically
+This writes a **sanitized** report into `dist/uat-002/diagnostics/`. It automatically
 removes passwords, KEKs, DEKs, private keys and test canaries, and it runs a
 redaction check **before** writing — if that check fails it refuses to produce the
 file rather than leak anything.
@@ -153,6 +153,6 @@ is still reported and the key id is unchanged.
 |---|---|
 | `docker was not found on PATH` | Install/start Docker Desktop |
 | `The Docker daemon is not running` | Start Docker Desktop |
-| Port 7888 or 55480 already in use | Edit `dist/uat/.env.uat` and change `QSHIELD_HOST_PORT` / `POSTGRES_HOST_PORT`, then `stop-uat.cmd` and `start-uat.cmd` |
+| Port 7888 or 55480 already in use | Edit `dist/uat-002/.env.uat` and change `QSHIELD_HOST_PORT` / `POSTGRES_HOST_PORT`, then `stop-uat.cmd` and `start-uat.cmd` |
 | `master key file permissions are too permissive` | Should not happen — the KEK is delivered via a Docker volume. Run `diagnose-uat.cmd` and report it. |
 | TUI says it cannot connect | The daemon is not up. Run `status-uat.cmd`, then `start-uat.cmd`. |

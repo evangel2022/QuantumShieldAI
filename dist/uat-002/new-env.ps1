@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Generates dist/uat/.env.uat with random, per-installation test passwords.
+    Generates dist/uat-002/.env.uat with random, per-installation test passwords.
 
 .DESCRIPTION
     Passwords are generated locally and written ONLY to .env.uat (git-ignored,

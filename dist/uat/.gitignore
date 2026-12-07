@@ -1,6 +1,0 @@
-# Test credentials and key material for the UAT package.
-# .env.uat holds freshly generated per-installation passwords.
-.env.uat
-secrets/
-# Diagnostics bundles are intentionally not committed.
-diagnostics/
