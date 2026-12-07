@@ -1,0 +1,78 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Environment files (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Local runtime state produced by `qshield-daemon`
+/data/
+/var/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Test + coverage artifacts
+/coverage/
+*.profraw
+*.profdata
+lcov.info
+
+# Local vector download scratch space
+/.probe-vectors/
+/.probe-tv/
+
+# ---------------------------------------------------------------------------
+# UAT runtime secrets (QS-V2-COMMUNITY-ALPHA-RELEASE-READINESS-002)
+#
+# The UAT packages write LIVE secrets into their own directories at runtime:
+# a one-time agent token and a sealed KEK. These are generated on the operator's
+# machine and must never enter version control, a source archive, or any release
+# bundle. Publishing them would hand over authenticated Gateway access and the
+# material that unseals the audit signing key -- and Git history cannot be
+# recalled once pushed.
+#
+# The `.env.*` rule above already covers `.env.uat`; the rules below close the
+# remaining gaps. Keep them even if the UAT directories are re-organised.
+# ---------------------------------------------------------------------------
+
+# One-time demo credential written by get-credential.cmd
+current-credential.txt
+**/current-credential.txt
+
+# Host KEK / DEK material installed by start-uat.cmd
+secrets/
+**/secrets/**
+*.kek
+*.dek
+
+# Diagnostic bundles -- sanitised, but still local operational data
+**/diagnostics/**
+
+# Private keys in any common encoding (release signing keys live OUTSIDE the repo;
+# this is a backstop so an accidental copy can never be staged)
+*.key
+*.pem
+*.p12
+*.pfx
+*.asc
+*.gpg
+id_rsa
+id_ed25519
+
+# Offline vendor bundle (D5): distributed separately, never committed
+/vendor/
+**/vendor.tar.gz
+**/vendor.tar.zst
+
+# Release staging / scratch output
+/release-staging/
+**/*.tar.gz
+**/*.tar.zst
+**/SHA256SUMS.generated

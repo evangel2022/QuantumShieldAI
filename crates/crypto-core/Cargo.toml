@@ -1,0 +1,29 @@
+﻿[package]
+name = "qshield-crypto-core"
+description = "Post-quantum cryptography core for QuantumShield AI (ML-KEM-768, ML-DSA-65, AES-256-GCM)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+qshield-common.workspace = true
+ml-kem.workspace = true
+ml-dsa.workspace = true
+aes-gcm.workspace = true
+hkdf.workspace = true
+sha2.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+subtle.workspace = true
+hex.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+[lints]
+workspace = true
+

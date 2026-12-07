@@ -1,0 +1,143 @@
+# ---------------------------------------------------------------------------
+# QuantumShield AI — Community Edition deployment (Phase 1)
+#
+#   docker compose up -d
+#   docker compose ps
+#   docker compose exec qshield-daemon qshield health
+#
+# Security posture of this file:
+#   * The daemon binds 0.0.0.0 only because it is inside the container network;
+#     the published port is bound to 127.0.0.1 on the host, so the control
+#     protocol is not exposed to the LAN.
+#   * PostgreSQL is not published to the host except on loopback, and its port
+#     mapping is intended for local debugging only.
+#   * No container runs privileged and no Docker socket is mounted.
+#   * `read_only` root filesystem with an explicit tmpfs/volume for the one
+#     writable path.
+#   * Resource limits prevent a runaway component from starving the host.
+# ---------------------------------------------------------------------------
+
+name: ${COMPOSE_PROJECT_NAME:-qshield}
+
+services:
+  postgres:
+    # Pin the major version and use a patch tag that is available from the
+    # configured registry. `postgres:16` resolves to PostgreSQL 16.15, a newer
+    # patch of the same major as the previously pinned 16.4; Phase 1 issues no
+    # SQL, so behaviour is unchanged.
+    # Override with POSTGRES_IMAGE to pin an exact digest for reproducible
+    # releases (recommended for the Phase 3 supply-chain hardening).
+    image: ${POSTGRES_IMAGE:-postgres:16}
+    container_name: qshield-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-qshield}
+      # R4: POSTGRES_USER is the CLUSTER BOOTSTRAPPER (superuser). It exists only
+      # to initialise the cluster and create the three managed roles. The daemon
+      # never uses it — see DATABASE_URL below.
+      POSTGRES_USER: ${POSTGRES_USER:-qshield_bootstrap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # R4: passwords for the two managed LOGIN roles. They are consumed by
+      # deploy/postgres/init/01_baseline.sh and are never baked into an image.
+      QSHIELD_APP_PASSWORD: ${QSHIELD_APP_PASSWORD:?set QSHIELD_APP_PASSWORD in .env}
+      QSHIELD_MIGRATOR_PASSWORD: ${QSHIELD_MIGRATOR_PASSWORD:?set QSHIELD_MIGRATOR_PASSWORD in .env}
+      # Fail closed: refuse to start without an explicit password.
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Loopback only: never publish a database to the LAN by default.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-54329}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - qshield-internal
+
+  qshield-daemon:
+    build:
+      context: ..
+      # The release build uses Dockerfile.daemon. The `.offline` variant produces
+      # an equivalent image using only container-reachable inputs (local base
+      # image + Debian toolchain + vendored crates), which is required where
+      # Docker Hub is unreachable. Set QSHIELD_DOCKERFILE to choose.
+      dockerfile: ${QSHIELD_DOCKERFILE:-deploy/docker/Dockerfile.daemon.offline}
+    image: qshield/daemon:0.1.0-alpha.1
+    container_name: qshield-daemon
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      QSHIELD_ENV: ${QSHIELD_ENV:-production}
+      QSHIELD_LOG: ${QSHIELD_LOG:-info}
+      QSHIELD_BIND_ADDR: 0.0.0.0:7847
+      # The socket is confined to the compose network and the host port is
+      # bound to loopback, so this acknowledgement is accurate.
+      QSHIELD_ALLOW_NON_LOOPBACK: "true"
+      # R4: the daemon connects ONLY as the least-privilege runtime role. It has
+      # no DDL rights, is not a member of qshield_owner, and cannot write the
+      # audit chain head directly. The daemon also refuses to start if this URL
+      # resolves to a superuser (apps/qshield-daemon/src/db.rs).
+      DATABASE_URL: postgres://qshield_app:${QSHIELD_APP_PASSWORD:?set QSHIELD_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-qshield}
+    ports:
+      # Loopback-only host binding: the TUI and CLI on this machine can reach it,
+      # but nothing else on the network can.
+      - "127.0.0.1:${QSHIELD_HOST_PORT:-7847}:7847"
+    volumes:
+      - qshield-state:/var/lib/qshield
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/qshield", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 256M
+    networks:
+      - qshield-internal
+
+volumes:
+  postgres-data:
+    name: qshield-postgres-data
+  qshield-state:
+    name: qshield-state
+
+networks:
+  qshield-internal:
+    name: qshield-internal
+    driver: bridge
+    # No internet access is required by Phase 1 components; internal:false is
+    # kept so that model-provider egress works in Phase 2. Tighten to true when
+    # the gateway is implemented.
+    internal: false

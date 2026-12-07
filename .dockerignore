@@ -1,0 +1,112 @@
+# ===========================================================================
+# QuantumShield AI - Docker build context ignore rules
+# ===========================================================================
+#
+# NEW BASELINE, reconstructed from documented rule intent.
+#
+# This is NOT a restoration. The predecessor file was an unauthorized edit from
+# the QS-V2-BOOTSTRAP-CLOSE-001 batch; it had silently dropped two documented
+# exclusions, and no recoverable original exists (the repository has no version
+# control and no backup). No byte-level equivalence with any prior file is
+# claimed or implied.
+#
+# Every rule below is derived from QS-V2-DOCKERIGNORE-BASELINE-001 section 2 and
+# from inspection of the COPY instructions in:
+#   deploy/docker/Dockerfile.daemon
+#   deploy/docker/Dockerfile.daemon.offline
+#
+# Those Dockerfiles copy: Cargo.toml, Cargo.lock, rust-toolchain.toml, crates/,
+# apps/, tests/, deploy/docker/cargo-config-offline.toml, and the three offline
+# inputs under target/. Nothing else in the repository is referenced.
+#
+# ORDERING. Docker evaluates patterns top to bottom and the last match wins. A
+# directory that is excluded is pruned and never descended into, so a later `!`
+# rule cannot rescue anything inside it. Section 4 works around that by
+# excluding the children of target/ rather than target/ itself.
+#
+# ---------------------------------------------------------------------------
+# 1. Version control metadata
+# ---------------------------------------------------------------------------
+# VCS history and CI definitions must never enter a build context: workflows can
+# name secret stores, registries and deployment targets, and .git contains the
+# full object database.
+.git/
+.github/
+
+# ---------------------------------------------------------------------------
+# 2. Local secrets and local configuration
+# ---------------------------------------------------------------------------
+# Any `.env` variant may hold real credentials. `.env.example` is the documented
+# template and contains only placeholders, so it is explicitly retained.
+.gitignore
+.env
+.env.*
+!.env.example
+
+# UAT runtime secrets (QS-V2-COMMUNITY-ALPHA-RELEASE-READINESS-002).
+# Neither Dockerfile copies dist/, so these are already out of scope for the
+# build -- but a broad `docker build .` must never be able to sweep a live
+# token or the host KEK into a layer. Defence in depth, not a substitute for
+# the structural guarantee.
+current-credential.txt
+**/secrets/
+**/diagnostics/
+*.kek
+*.key
+*.pem
+
+# ---------------------------------------------------------------------------
+# 3. Local runtime state and unrelated project data
+# ---------------------------------------------------------------------------
+# Paths the daemon writes at run time, plus vector-download scratch directories
+# that existed during development. None are build inputs.
+/data/
+/var/
+/probe-vectors/
+/.probe-vectors/
+/target/aptidx/
+
+# ---------------------------------------------------------------------------
+# 4. Cargo build outputs
+# ---------------------------------------------------------------------------
+# `**/target/` covers nested target directories in any workspace member.
+**/target/
+!target/
+
+# The repository-root target/ holds gigabytes of compiler output (debug/,
+# release/, build caches) plus local verification scripts. It is excluded
+# CHILD BY CHILD, not as a whole directory, because excluding `target/` would
+# prune the subtree and make the re-inclusions below impossible.
+target/*
+target/*/*
+
+# The only three target/ subtrees that are genuine build inputs, required by
+# Dockerfile.daemon.offline:
+#   target/vendor     - `cargo vendor --locked` output (167 crates)
+#   target/debs       - staged .deb closure (C toolchain, xz-utils)
+#   target/toolchain  - official Rust 1.100.0 Linux distribution tarball
+# Each needs both the directory rule and the recursive rule: the first lets
+# Docker descend into the directory, the second re-includes its contents.
+!target/vendor
+!target/vendor/**
+!target/debs
+!target/debs/**
+!target/toolchain
+!target/toolchain/**
+
+# ---------------------------------------------------------------------------
+# 5. Documentation and benchmark trees
+# ---------------------------------------------------------------------------
+# Markdown is not referenced by either Dockerfile. README.md is retained as the
+# conventional repository description (about 6 KB).
+*.md
+!README.md
+/benchmarks/
+
+# NOTE ON examples/ DIRECTORIES
+# The previous file excluded /apps/qshield-tui/examples without justification.
+# It has been REMOVED. Verified empirically: `cargo build --release --locked
+# --offline -p qshield-daemon -p qshield-cli` succeeds with both
+# apps/qshield-tui/examples and crates/crypto-core/examples absent, and neither
+# contains credentials or private keys. There is no security or build-context
+# requirement, so both are left in context under the default-allow policy.

@@ -1,0 +1,26 @@
+[package]
+name = "qshield-ai-gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "OpenAI-compatible provider abstraction with fail-closed admission (Batch 4)"
+
+[dependencies]
+qshield-common.workspace = true
+qshield-policy-engine.workspace = true
+qshield-crypto-core.workspace = true
+qshield-identity-security.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true }
+
+[lints]
+workspace = true

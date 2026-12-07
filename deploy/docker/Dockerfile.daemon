@@ -1,0 +1,93 @@
+# syntax=docker/dockerfile:1.7
+# ---------------------------------------------------------------------------
+# QuantumShield AI daemon image (Community Edition)
+#
+# Security decisions:
+#   * Multi-stage build: the runtime image contains no compiler or toolchain.
+#   * Runs as an unprivileged user (uid 10001), never root.
+#   * `read_only` root filesystem is expected at run time; the only writable
+#     path is /var/lib/qshield (declared as a volume in compose).
+#   * No secrets are baked into the image. Configuration is supplied through
+#     the environment at run time.
+#   * Pinned base images by digest are recommended for reproducible releases;
+#     the tags below are pinned by version for Phase 1 and MUST be replaced
+#     with digests during the Phase 3 supply-chain hardening.
+# ---------------------------------------------------------------------------
+
+ARG RUST_VERSION=1.100-bookworm
+
+# ---------- builder --------------------------------------------------------
+FROM rust:${RUST_VERSION} AS builder
+
+WORKDIR /build
+
+# Cache dependencies separately from sources so edits to src/ do not invalidate
+# the dependency build layer.
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates/common/Cargo.toml crates/common/Cargo.toml
+COPY crates/crypto-core/Cargo.toml crates/crypto-core/Cargo.toml
+COPY crates/terminal-ui/Cargo.toml crates/terminal-ui/Cargo.toml
+COPY apps/qshield-daemon/Cargo.toml apps/qshield-daemon/Cargo.toml
+COPY apps/qshield-cli/Cargo.toml apps/qshield-cli/Cargo.toml
+COPY apps/qshield-tui/Cargo.toml apps/qshield-tui/Cargo.toml
+COPY tests/Cargo.toml tests/Cargo.toml
+
+# Provide stub sources so `cargo fetch`/`cargo build` can resolve the workspace.
+RUN mkdir -p crates/common/src crates/crypto-core/src crates/terminal-ui/src \
+             apps/qshield-daemon/src apps/qshield-cli/src apps/qshield-tui/src \
+    && echo "" > crates/common/src/lib.rs \
+    && echo "" > crates/crypto-core/src/lib.rs \
+    && echo "" > crates/terminal-ui/src/lib.rs \
+    && echo "fn main() {}" > apps/qshield-daemon/src/main.rs \
+    && echo "" > apps/qshield-daemon/src/lib.rs \
+    && echo "fn main() {}" > apps/qshield-cli/src/main.rs \
+    && echo "" > apps/qshield-tui/src/lib.rs \
+    && echo "fn main() {}" > apps/qshield-tui/src/main.rs \
+    && cargo fetch --locked
+
+COPY crates/ crates/
+COPY apps/ apps/
+COPY tests/ tests/
+
+# Only the daemon is required in the runtime image.
+RUN cargo build --release --locked -p qshield-daemon -p qshield-cli
+
+# ---------- runtime --------------------------------------------------------
+FROM debian:bookworm-slim AS runtime
+
+LABEL org.opencontainers.image.title="QuantumShield AI daemon" \
+      org.opencontainers.image.description="Post-quantum AI security daemon (Community Edition)" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.source="https://github.com/quantumshield-ai/quantumshield" \
+      org.opencontainers.image.version="0.1.0-alpha.1"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 qshield \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin qshield
+
+COPY --from=builder /build/target/release/qshield-daemon /usr/local/bin/qshield-daemon
+COPY --from=builder /build/target/release/qshield /usr/local/bin/qshield
+
+RUN mkdir -p /var/lib/qshield && chown qshield:qshield /var/lib/qshield
+
+USER 10001:10001
+WORKDIR /var/lib/qshield
+
+ENV QSHIELD_ENV=production \
+    QSHIELD_LOG=info \
+    QSHIELD_BIND_ADDR=0.0.0.0:7847 \
+    QSHIELD_ALLOW_NON_LOOPBACK=true
+
+# The daemon speaks a TCP control protocol, so this is a port check rather than
+# an HTTP health endpoint. `qshield health` exits non-zero only when the daemon
+# is unreachable or reports `unhealthy`; `degraded` is a documented Phase 1
+# state and does not fail the probe.
+EXPOSE 7847
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+    CMD ["/usr/local/bin/qshield", "health"]
+
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["/usr/local/bin/qshield-daemon"]

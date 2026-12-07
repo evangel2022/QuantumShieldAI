@@ -1,0 +1,108 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/qshield-cli",
+    "apps/qshield-daemon",
+    "apps/qshield-tui",
+    "crates/common",
+    "crates/ai-gateway",
+    "crates/audit-vault",
+    "crates/crypto-core",
+    "crates/persistence",
+    "crates/identity-security",
+    "crates/policy-engine",
+    "crates/terminal-ui",
+    "tests",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/quantumshield-ai/quantumshield"
+authors = ["QuantumShield AI Contributors"]
+
+[workspace.dependencies]
+# Internal crates
+qshield-common = { path = "crates/common", version = "0.1.0-alpha.1" }
+qshield-crypto-core = { path = "crates/crypto-core", version = "0.1.0-alpha.1" }
+qshield-persistence = { path = "crates/persistence", version = "0.1.0-alpha.1" }
+qshield-ai-gateway = { path = "crates/ai-gateway", version = "0.1.0-alpha.1" }
+qshield-audit-vault = { path = "crates/audit-vault", version = "0.1.0-alpha.1" }
+qshield-identity-security = { path = "crates/identity-security", version = "0.1.0-alpha.1" }
+qshield-policy-engine = { path = "crates/policy-engine", version = "0.1.0-alpha.1" }
+qshield-terminal-ui = { path = "crates/terminal-ui", version = "0.1.0-alpha.1" }
+
+# Database (B0, §9A U1 — verified: 0.7.19, rust-version 1.85, feature `runtime`)
+# `runtime` supplies the Tokio integration; no TLS feature is enabled because the
+# daemon connects only to a loopback/private compose network service.
+tokio-postgres = { version = "0.7.19", default-features = false, features = ["runtime", "with-uuid-1", "with-serde_json-1"] }
+
+# Async runtime
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal", "fs"] }
+
+# Terminal UI
+ratatui = { version = "0.29", default-features = false, features = ["crossterm"] }
+crossterm = "0.28"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Logging / observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+tracing-appender = "0.2"
+
+# Errors
+thiserror = "2.0"
+
+# Crypto (RustCrypto, FIPS 203/204/197 primitives)
+ml-kem = { version = "0.3", features = ["hazmat"] }
+ml-dsa = { version = "0.1", features = ["getrandom"] }
+aes-gcm = "0.10"
+hkdf = "0.12"
+sha2 = "0.10"
+rand = "0.10"
+zeroize = { version = "1.8", features = ["zeroize_derive"] }
+subtle = "2.6"
+hmac = "0.12"
+uuid = { version = "1", features = ["v4"] }
+hex = "0.4"
+regex-lite = "0.1"
+
+# Dev / test
+tempfile = "3.15"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+# Deny panicking helpers in *library and binary* code so that no production path
+# can panic. Tests are explicitly allowed to unwrap: a failing assertion is the
+# whole point of a test, and `#[cfg(test)]` scopes cannot be expressed in Cargo
+# lints, so the allowance is applied per-crate via `cfg_attr(test, allow(...))`
+# in each `lib.rs`/`main.rs`.
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+
+
+
+
+

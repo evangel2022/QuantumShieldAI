@@ -1,0 +1,18 @@
+# Offline dependency source replacement.
+#
+# Used ONLY by Dockerfile.daemon.offline, whose build environment cannot reach
+# crates.io. The `vendor/` directory is produced on the host with:
+#
+#   cargo vendor --locked target/vendor
+#
+# from the committed Cargo.lock, so the dependency graph is pinned exactly as in
+# the release build.
+
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+
+[net]
+offline = true

@@ -1,0 +1,8 @@
+# Offline vendor source replacement for the host verification build.
+# Mirrors deploy/docker/cargo-config-offline.toml (which uses `vendor` relative
+# to the Docker build context). On the host the vendor dir is target/vendor.
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "target/vendor"

@@ -1,0 +1,57 @@
+# QuantumShield AI Community Edition - Release Artifact Checksums
+# Version: 0.1.0-alpha.1
+# Manifest: HARDENING-003 (supersedes readiness-002; see docs/release/history/)
+# Generated: 2026-12-06T16:06:08Z
+#
+# Verifying this manifest:
+#   sha256sum -c SHA256SUMS
+#
+# Verifying the detached signature (see docs/release/VERIFY-RELEASE.md):
+#   ssh-keygen -Y verify -f allowed_signers -I qshield-release-0.1.0-alpha.1 \
+#              -n file -s SHA256SUMS.sig < SHA256SUMS
+#
+# Signing key fingerprint (verify out-of-band before trusting):
+#   SHA256:NC50K4xrP6olhjVQ6xtxWUXcbkarteKe9COU6GYppe4
+#
+# NOTE: these are FILE checksums. The container image digest is content-addressed
+# and recorded separately - it is NOT covered by this manifest:
+#   sha256:d6cd2439a511f4aaf7bb502906ad4ef35d935274f24674e7c7d67169aecbfdd5
+
+2e7be8609138fd0c9f49bd2898a9f45eac2e918047969022b0fdb3a6007f08b0  .gitignore
+25861297f4a7aaf28273aea423b78bf612af9e180c40ec15c408bd48fdec97ab  Cargo.lock
+94e8ffa5b54d4d4e0a64b35e6717a7d300634286ea2c32a873cf6f95acb54141  Cargo.toml
+b1a1462af017a93c73dfc6a9b0831e74004d93f1c4cae3d08872ce7b19149126  CHANGELOG.md
+ba93838f7ac6354139e2deb35d11b9f59fac65da011136840ad5ed3edaa3ff87  CONTRIBUTING.md
+0b222c01b50aa564595d1b46e3c44ddfb1a8e39f734fc1147bf7766a668cac27  docs/GETTING-STARTED.md
+8c3b4db70fce63495aab0e7a4b321aceb9059d0bc1dc73e33de129d88cbde13f  docs/GETTING-STARTED.zh-CN.md
+6e77a0395973fc287828e39dd1956f19d7d213bd018ca1a2e0432f5004a5eccd  docs/images/agent.png
+b9fe3b33b1726a1f481385c07ecfcf30bfe7ba7188df89e46286627c20876346  docs/images/audit.png
+dfcdd6b0395b451185ade6157ba3c4c2ae3e851adb3a26476516348678a05dee  docs/images/gateway.png
+36cff725568336cddb8c8928be491d94b5f4f9885ff6ebe9235c44411bfde8c2  docs/images/gateway-request.png
+f203491d1e3fe582a60d97bce77140d0c46aa4498679dba63bb2995457ac4f9b  docs/images/gateway-result.png
+5b4f08a0d79406e2fbfad92028ce9c6bf7a1824f58553c5ff5ac2e6942d84052  docs/images/help.png
+fceb922195f86c80e7c7e9667c1fdc904812f000ed62454ab8bc1ea16984654c  docs/images/overview.png
+a5e4117edde396a3d690708f02b016adddb0b0e4dee132ec921d59b7e2704525  docs/images/pqc.png
+eb1678e72903915e8df43b8d2bf2ce6f056377235a63b71a9257947c1d59337b  docs/release/qshield-daemon-uat-002-os.cdx.json
+45131a2ff46f68c66720fc1bc51024f00dcb2d0d8f694450acf80f4c047affc2  docs/release/VERIFY-RELEASE.md
+d4a09fe2a8db71b8584d78b6b098744aab861bec0643a1550fc1f54f0dfa206b  docs/TROUBLESHOOTING.md
+76e2433d830003881421cf1fe561d17b6ab2e6d6aa3c718f8161d299da5791da  docs/TROUBLESHOOTING.zh-CN.md
+c3f790255afd02a7bb9039a3a78e7fef28dc64ee2ae6d1ad02993e969d864230  docs/USER-GUIDE.md
+fac5053f7e90439e6b0dc7e4a785f60cf3094808293862f02020ab6aaa2e0623  docs/USER-GUIDE.zh-CN.md
+6b4c012044cdc215b90a3d8a3f5d7771c3fe9f45f39044d143e42e49fff6a58b  LICENSE
+9a27a7532bbb67f12eac1019c868e2d0a0d4ef3710bd94b5824f5d4a67b46fb5  README.md
+c66b3ecdfd049bbea1eb74268de4115c5da06997aec0edc401b3c0a876d531a3  README.zh-CN.md
+57115e3c4d492c6b85a8ee29db724c823e1aeb8ce7e44d87beb905f947ef720b  release/qshield-ai-gateway.cdx.json
+d4a1017767174b35663ddd4c2a4dd339af8e4c3526dcd5b7e19a532ee0132d27  release/qshield-audit-vault.cdx.json
+8bf38b9ff248557122e86ebffdc7518395c80b803b880500414b47adeecac5c6  release/qshield-cli.cdx.json
+824bd7c72bafa33b975d413012535cc75995bdcffdbef05a90bfb9a28c981d76  release/qshield-common.cdx.json
+0ee89f1aa650a027f6b121a2f35a9447fbb97555f0aabd9381d153a801fb0585  release/qshield-crypto-core.cdx.json
+e5f3bd988c85c979bdb56a53d225c4ba06102dbd4e0709504369fd9c52e56948  release/qshield-daemon.cdx.json
+3c290356a185344d9e89c4cb48e7c8b1b26f9eda3efa95ac215f640b770f86a5  release/qshield-identity-security.cdx.json
+a7cae6ca4cfc69241a1e075403fe2b2ede106013d40c863d6335bd5e728ef1fd  release/qshield-persistence.cdx.json
+093ff7280e6010f3ebbeab2f632b9ce48c7e38a47c61b46118f7ec40cc49d4a7  release/qshield-policy-engine.cdx.json
+c3111ca8a5ec56cac12b9549778278be936b8a9fee4a081145e0f0eac242db44  release/qshield-terminal-ui.cdx.json
+0d3c4876008ae243ac14958a3904174156deb991f38a4557200db35c1715e7d1  release/qshield-tests.cdx.json
+3fa5a5b78c6f15b52a833269013509b2c1768c678f83be0343245d4dcc295a75  release/qshield-tui.cdx.json
+2005a6440b4cf56de43085410f26315d73dece6d34a6d32920669f65f33062c4  rust-toolchain.toml
+65ea464e84903614a73e7e19f9b192ef387fe7ff4c9a73340714e9e8380f9178  SECURITY.md

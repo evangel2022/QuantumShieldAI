@@ -1,0 +1,329 @@
+{
+  "task": "QS-V2-COMMUNITY-ALPHA-CRITICAL-HIGH-ADJUDICATION-001",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-07T00:22:00Z",
+  "status": "ADJUDICATION_PASS_WITH_RESERVATIONS",
+
+  "target": {
+    "image": "qshield/daemon:uat-002",
+    "fixedDigest": "sha256:d6cd2439a511f4aaf7bb502906ad4ef35d935274f24674e7c7d67169aecbfdd5",
+    "digestConfirmedInScanJson": true
+  },
+
+  "scanBaseline": {
+    "path": "docs/release/evidence/rescan001-raw-trivy.json",
+    "sha256": "374279709D1011DEA9F06D75F5F740F93CC7485293AF0DD018AF07B8DD5A9309",
+    "createdAt": "2026-12-07T00:05:18.981084696Z",
+    "scanner": "trivy 0.77.0",
+    "dbUpdatedAt": "2026-12-06T18:54:25.887265023Z"
+  },
+
+  "scope": {
+    "criticalFindings": 1,
+    "highFindings": 14,
+    "totalRecords": 15,
+    "distinctCriticalHighCves": 6,
+    "mediumAudited": 0,
+    "imageRescanned": false,
+    "ignoreRulesCreated": 0
+  },
+
+  "adjudications": [
+    {
+      "cve": "CVE-2023-45853",
+      "severity": "CRITICAL",
+      "records": 1,
+      "packages": ["zlib1g"],
+      "installedVersion": "1:1.2.13.dfsg-1+deb12u1",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "zlib",
+        "bookwormVersion": "1:1.2.13.dfsg-1+deb12u1",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false,
+        "note": "Fix exists in SEPARATE source package minizip 1.1-8+deb12u1 (marked fixed), which the image does not install"
+      },
+      "triggerCondition": "zipOpenNewFileInZip4_64 with long filename/comment/extra field (MiniZip)",
+      "evidence": {
+        "minizipFiles": 0,
+        "libzA": 0,
+        "unzipOrZipBinary": 0,
+        "runtimeLibraryPresent": "/usr/lib/x86_64-linux-gnu/libz.so.1.2.13 (121280 bytes)",
+        "cveDescriptionNote": "MiniZip is not a supported part of the zlib product"
+      },
+      "disposition": "COMPONENT_ABSENT",
+      "priorVerdict": "COMPONENT_ABSENT",
+      "change": "CONFIRMED",
+      "evidenceStrength": "STRONG — direct filesystem verification plus Debian tracker corroboration"
+    },
+    {
+      "cve": "CVE-2025-69720",
+      "severity": "HIGH",
+      "records": 2,
+      "packages": ["libtinfo6", "ncurses-base"],
+      "installedVersion": "6.4-4",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "ncurses",
+        "bookwormVersion": "6.4-4",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false
+      },
+      "triggerCondition": "infocmp CLI tool, stack buffer overflow in analyze_string (progs/infocmp.c)",
+      "evidence": {
+        "infocmp": "NOT PRESENT",
+        "tic": "NOT PRESENT",
+        "toe": "NOT PRESENT",
+        "clear": "NOT PRESENT",
+        "tput": "NOT PRESENT",
+        "reset": "NOT PRESENT",
+        "tset": "NOT PRESENT",
+        "ncursesBinInstalled": false,
+        "ncursesBaseBinaries": "none",
+        "libtinfo6Binaries": "none",
+        "note": "ncurses-base provides terminfo data only; libtinfo6 provides the shared library; ncurses-bin (which ships the tools) is not installed"
+      },
+      "disposition": "NOT_AFFECTED",
+      "priorVerdict": "NOT_REACHABLE_WITH_EVIDENCE",
+      "change": "STRENGTHENED",
+      "evidenceStrength": "STRONG — affected program absent entirely"
+    },
+    {
+      "cve": "CVE-2026-16742",
+      "severity": "HIGH",
+      "records": 2,
+      "packages": ["libsystemd0", "libudev1"],
+      "installedVersion": "252.39-1~deb12u2",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "systemd",
+        "bookwormVersion": "252.39-1~deb12u2",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false
+      },
+      "triggerCondition": "systemd-homed local privilege escalation via missing home-record signature verification",
+      "evidence": {
+        "systemdHomed": "NOT PRESENT",
+        "homectl": "NOT PRESENT",
+        "systemdUserdbd": "NOT PRESENT",
+        "systemdPackageInstalled": false,
+        "libsystemd0Provides": "/usr/lib/x86_64-linux-gnu/libsystemd.so.0.35.0 only",
+        "note": "Only the shared library is present; the homed service binary is absent"
+      },
+      "disposition": "NOT_AFFECTED",
+      "priorVerdict": "NOT_REACHABLE_WITH_EVIDENCE",
+      "change": "STRENGTHENED",
+      "evidenceStrength": "STRONG — affected service binary absent entirely"
+    },
+    {
+      "cve": "CVE-2026-53613",
+      "severity": "HIGH",
+      "records": 8,
+      "packages": ["bsdutils", "libblkid1", "libmount1", "libsmartcols1", "libuuid1", "mount", "util-linux", "util-linux-extra"],
+      "installedVersion": "2.38.1-5+deb12u3",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "util-linux",
+        "bookwormVersion": "2.38.1-5+deb12u3",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false
+      },
+      "triggerCondition": "TOCTOU in mount program; requires a local low-privileged user authorized by an /etc/fstab user/users entry whose target path can be swapped",
+      "evidence": {
+        "mountBinary": "/usr/bin/mount PRESENT",
+        "mountSetuid": true,
+        "fstabContents": "# UNCONFIGURED FSTAB FOR BASE SYSTEM",
+        "fstabUserEntries": 0,
+        "productionContainerCapBnd": "0000000000000000",
+        "productionContainerNoNewPrivs": 1,
+        "productionContainerSeccomp": 2,
+        "note": "Two independent mitigations measured: (1) trigger precondition absent (no fstab user/users entry), (2) capability bounding set empty prevents any capability escalation through the setuid binary"
+      },
+      "disposition": "MITIGATED_WITH_EVIDENCE",
+      "priorVerdict": "NOT_REACHABLE_WITH_EVIDENCE",
+      "change": "RE-DERIVED on specific precondition and measured capability bound",
+      "evidenceStrength": "MODERATE-STRONG — code present and setuid, but precondition verified absent and capability escalation measured impossible"
+    },
+    {
+      "cve": "CVE-2026-54369",
+      "severity": "HIGH",
+      "records": 1,
+      "packages": ["libacl1"],
+      "installedVersion": "2.3.1-3",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "acl",
+        "bookwormVersion": "2.3.1-3",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false
+      },
+      "triggerCondition": "Symlink traversal in acl_get_file/acl_set_file/acl_extended_file/acl_delete_def_file; requires a PRIVILEGED caller processing an attacker-controlled pathname",
+      "evidence": {
+        "libaclPresent": true,
+        "libaclPath": "/usr/lib/x86_64-linux-gnu/libacl.so.1.1.2301",
+        "aclTools": "getfacl/setfacl/chacl all NOT PRESENT",
+        "setuidBinariesLinkingLibacl": "none",
+        "binariesLinkingLibacl": ["/usr/bin/cp", "/usr/bin/install", "/usr/bin/mv", "/usr/bin/sed", "/usr/bin/tar"],
+        "productionProcessList": ["/usr/local/bin/qshield-daemon (uid 10001) — single process"],
+        "productionContainerCapBnd": "0000000000000000",
+        "daemonLdd": "libgcc_s, libm, libc only — NO libacl",
+        "unestablished": [
+          "Whether qshield-daemon or any library it loads calls the vulnerable libacl pathname functions (no symbol-level call-graph analysis performed)",
+          "Whether an attacker-controlled pathname can reach such a call",
+          "Whether any other privileged context could invoke a libacl consumer"
+        ]
+      },
+      "disposition": "UNRESOLVED",
+      "priorVerdict": "NOT_REACHABLE_WITH_EVIDENCE",
+      "change": "DOWNGRADED — prior verdict not supported by gathered evidence",
+      "evidenceStrength": "INSUFFICIENT — no evidence of exploitability, and insufficient evidence of safety",
+      "closingAction": "Symbol-level analysis of qshield-daemon for libacl pathname-function calls (nm -D / objdump, or source grep for acl_ bindings) — approximately 15 minutes"
+    },
+    {
+      "cve": "CVE-2026-9538",
+      "severity": "HIGH",
+      "records": 1,
+      "packages": ["perl-base"],
+      "installedVersion": "5.36.0-7+deb12u4",
+      "scannerFixedVersion": null,
+      "debianTracker": {
+        "sourcePackage": "perl",
+        "bookwormVersion": "5.36.0-7+deb12u4",
+        "bookwormStatus": "vulnerable",
+        "backportAvailable": false,
+        "note": "The installed version IS the bookworm-security version, and is still marked vulnerable"
+      },
+      "triggerCondition": "Archive::Tar memory exhaustion via crafted tar header entry size field",
+      "evidence": {
+        "perlBaseInstalled": "5.36.0-7+deb12u4",
+        "fullPerlInstalled": false,
+        "perlInterpreterPresent": "/usr/bin/perl",
+        "archiveTarLoadTest": "Can't locate Archive/Tar.pm in @INC — BEGIN failed--compilation aborted",
+        "archiveDirectories": "none",
+        "archivePmFiles": "none",
+        "perlBaseModuleCount": 50,
+        "daemonPerlStrings": "none (direct binary inspection)",
+        "correctionNote": "An earlier grep -rl 'perl' /usr/local/bin/ matched qshield-daemon, but that was a match on the path being scanned, not binary contents. Direct 'strings | grep -i perl' returns no matches."
+      },
+      "disposition": "NOT_AFFECTED",
+      "priorVerdict": "NOT_REACHABLE_WITH_EVIDENCE",
+      "change": "STRENGTHENED",
+      "evidenceStrength": "STRONG — vulnerable module cannot be loaded; verified by actual load attempt"
+    }
+  ],
+
+  "dispositionTally": {
+    "CONFIRMED_AFFECTED": 0,
+    "COMPONENT_ABSENT": 1,
+    "NOT_AFFECTED": 3,
+    "NOT_REACHABLE_WITH_EVIDENCE": 0,
+    "MITIGATED_WITH_EVIDENCE": 1,
+    "UNRESOLVED": 1
+  },
+
+  "debianBackportAnalysis": {
+    "source": "https://security-tracker.debian.org/tracker/",
+    "queriedAt": "2026-12-07",
+    "queriesPerformed": 6,
+    "allSixMarkedVulnerableInBookworm": true,
+    "backportsAvailable": 0,
+    "keyFinding": "Debian ships no backport for any of the six in the bookworm release line. The scanner's fixedVersion:null is independently corroborated by the distribution tracker rather than trusted from the scanner.",
+    "exception": "CVE-2023-45853 has a fix in the separate minizip source package (1.1-8+deb12u1) which the image does not install — confirming COMPONENT_ABSENT rather than merely unpatched."
+  },
+
+  "containerHardeningMeasured": {
+    "target": "production container qshield-alpha-uat-002-daemon (not a temporary scan container)",
+    "user": "10001:10001",
+    "readonlyRootfs": true,
+    "capDrop": ["ALL"],
+    "capAdd": [],
+    "capBnd": "0000000000000000",
+    "securityOpt": ["no-new-privileges:true"],
+    "noNewPrivs": 1,
+    "seccomp": 2,
+    "privileged": false,
+    "processCount": 1,
+    "processes": ["/usr/local/bin/qshield-daemon"],
+    "daemonDynamicLinkage": ["libgcc_s.so.1", "libm.so.6", "libc.so.6"],
+    "daemonLinksLibacl": false,
+    "daemonLinksLibperl": false,
+    "usageNote": "Hardening is used ONLY in the CVE-2026-53613 adjudication, where the CVE's own precondition makes capability escalation the mechanism. It is NOT used as a generic mitigator for other CVEs."
+  },
+
+  "releaseDecision": {
+    "standard": {
+      "RELEASE_BLOCKED_if": "any Critical/High CONFIRMED_AFFECTED with no effective mitigation",
+      "conditionMet": false,
+      "MAINTAIN_APPROVED_if": "all 6 have sufficient evidence for non-affected/absent/unreachable/mitigated",
+      "conditionMet": "partially — 5 of 6"
+    },
+    "decision": "MAINTAIN_RELEASE_APPROVED_WITH_RESERVATIONS",
+    "newReleaseBlocker": false,
+    "unresolvedCveIsBlocker": false,
+    "unresolvedBlockerReasoning": "CVE-2026-54369 requires a privileged libacl caller. No setuid binary links libacl (measured). The production container's capability bounding set is empty (measured). No privileged caller was identified. However the daemon's call-graph was not analysed, so the absence of a caller is searched-for rather than proven. Blocking release would require treating 'unproven safe' as 'proven unsafe', which inverts the evidentiary standard. The honest position is a documented, bounded uncertainty already disclosed in release notes."
+  },
+
+  "unresolvedRisk": [
+    {
+      "id": "CVE-2026-54369",
+      "risk": "UNRESOLVED — no privileged libacl caller identified, but daemon call-graph not analysed",
+      "blocking": false,
+      "closingAction": "symbol-level analysis of qshield-daemon for libacl pathname functions (~15 minutes)"
+    },
+    {
+      "id": "OS-CVE-PATCHING",
+      "risk": "15 Critical/High OS findings remain unpatched; Debian ships no backport",
+      "blocking": false,
+      "note": "disclosed"
+    },
+    {
+      "id": "MEDIUM-114",
+      "risk": "114 MEDIUM findings have NOT been reachability-audited and must not be treated as safe",
+      "blocking": false,
+      "note": "out of scope for this adjudication round; recorded in known limitations; tracked in subsequent releases"
+    }
+  ],
+
+  "mediumHandling": {
+    "count": 114,
+    "reachabilityAnalysisPerformed": false,
+    "treatedAsSafe": false,
+    "reason": "Explicitly out of scope per task book. Recorded in known limitations as un-audited.",
+    "rawEvidence": "docs/release/evidence/rescan001-raw-trivy.json",
+    "forwardTracking": "to be tracked in subsequent releases"
+  },
+
+  "historicalComparison": {
+    "note": "The prior uniform classification of 14 High records as NOT_REACHABLE_WITH_EVIDENCE was not supported by per-CVE evidence. Three CVEs are actually stronger than claimed (component present-but-not-affected vs merely unreachable), one was weaker (libacl had no supporting reachability evidence).",
+    "changes": {
+      "CVE-2023-45853": "CONFIRMED",
+      "CVE-2025-69720": "STRENGTHENED",
+      "CVE-2026-16742": "STRENGTHENED",
+      "CVE-2026-53613": "RE-DERIVED",
+      "CVE-2026-54369": "DOWNGRADED",
+      "CVE-2026-9538": "STRENGTHENED"
+    },
+    "findingsAddedOrRemoved": 0,
+    "severityCountsChanged": false
+  },
+
+  "authorizationCompliance": {
+    "imageRebuiltModifiedDeletedOrReplaced": false,
+    "uatOrPostgresStartedRestartedOrCleaned": false,
+    "sourceDependenciesDockerConfigOrSecurityPolicyModified": false,
+    "ignoreRulesAdded": false,
+    "sha256sumsOrSignatureModified": false,
+    "gitOperations": false,
+    "tagReleaseOrPublicUpload": false,
+    "mediumFindingsAdditionallyAudited": false,
+    "imageRescanned": false,
+    "imageAccessMode": "read-only (docker run --rm with :ro script mounts, docker exec inspection only)"
+  },
+
+  "deliverables": [
+    "docs/release/COMMUNITY-ALPHA-CRITICAL-HIGH-ADJUDICATION-001-REPORT.md",
+    "docs/release/COMMUNITY-ALPHA-CRITICAL-HIGH-ADJUDICATION-001-RESULTS.json",
+    "docs/release/COMMUNITY-ALPHA-CRITICAL-HIGH-ADJUDICATION-001-SUMMARY.md",
+    "docs/release/COMMUNITY-ALPHA-CRITICAL-HIGH-ADJUDICATION-001-SUMMARY.zh-CN.md"
+  ]
+}

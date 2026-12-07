@@ -1,0 +1,38 @@
+[package]
+name = "qshield-daemon"
+description = "QuantumShield AI security daemon (Tokio control plane)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "qshield-daemon"
+path = "src/main.rs"
+
+[dependencies]
+qshield-common.workspace = true
+qshield-crypto-core.workspace = true
+qshield-persistence.workspace = true
+qshield-policy-engine.workspace = true
+qshield-identity-security.workspace = true
+qshield-ai-gateway.workspace = true
+qshield-audit-vault.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+tokio-postgres.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

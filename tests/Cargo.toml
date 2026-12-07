@@ -1,0 +1,115 @@
+[package]
+name = "qshield-tests"
+description = "Cross-component integration and TUI tests for QuantumShield AI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+qshield-common.workspace = true
+qshield-crypto-core.workspace = true
+qshield-persistence.workspace = true
+qshield-policy-engine.workspace = true
+qshield-identity-security.workspace = true
+qshield-audit-vault.workspace = true
+qshield-ai-gateway.workspace = true
+qshield-terminal-ui.workspace = true
+qshield-daemon = { path = "../apps/qshield-daemon" }
+qshield-tui = { path = "../apps/qshield-tui" }
+crossterm = "0.28"
+ratatui.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio-postgres.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "protocol"
+path = "integration/protocol.rs"
+
+[[test]]
+name = "render"
+path = "tui/render.rs"
+
+[[test]]
+name = "compose"
+path = "tui/compose.rs"
+
+[[test]]
+name = "tui_daemon"
+path = "integration/tui_daemon.rs"
+
+[[test]]
+name = "b0_persistence"
+path = "integration/b0_persistence.rs"
+
+[[test]]
+name = "b1_policy"
+path = "integration/b1_policy.rs"
+
+[[test]]
+name = "b2_identity"
+path = "integration/b2_identity.rs"
+
+[[test]]
+name = "b6a_audit"
+path = "integration/b6a_audit.rs"
+
+[[test]]
+name = "b4_gateway"
+path = "integration/b4_gateway.rs"
+
+[[test]]
+name = "b6b_signing"
+path = "integration/b6b_signing.rs"
+
+[[test]]
+name = "b7_vault"
+path = "integration/b7_vault.rs"
+
+[[test]]
+name = "b5_security"
+path = "integration/b5_security.rs"
+
+[[test]]
+name = "b6c_verifier"
+path = "integration/b6c_verifier.rs"
+
+[[test]]
+name = "b7r3_persistence"
+path = "integration/b7r3_persistence.rs"
+
+[[test]]
+name = "b7r4_ratelimit"
+path = "integration/b7r4_ratelimit.rs"
+
+[[test]]
+name = "b8_daemon_integration"
+path = "integration/b8_daemon_integration.rs"
+
+[[test]]
+name = "a4_vault_recovery"
+path = "integration/a4_vault_recovery.rs"
+
+[[test]]
+name = "a2_security_events"
+path = "integration/a2_security_events.rs"
+
+[[test]]
+name = "a5_audit_key_persistence"
+path = "integration/a5_audit_key_persistence.rs"
+
+[[test]]
+name = "uat_credential_lifecycle"
+path = "integration/uat_credential_lifecycle.rs"

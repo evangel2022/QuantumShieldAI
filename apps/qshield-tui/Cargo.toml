@@ -1,0 +1,31 @@
+[package]
+name = "qshield-tui"
+description = "QuantumShield AI terminal user interface (Ratatui + Crossterm)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "qshield-tui"
+path = "src/main.rs"
+
+[dependencies]
+qshield-common.workspace = true
+qshield-terminal-ui.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+tokio.workspace = true
+serde.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+qshield-crypto-core.workspace = true
+qshield-daemon = { path = "../qshield-daemon" }
+tempfile.workspace = true
+
+[lints]
+workspace = true
+

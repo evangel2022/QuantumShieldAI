@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Compose override for ALPHA RC FIX 005 (audit signing key persistence E2E).
+#
+# Isolates every resource with the suffix `qshield-cve006` so existing user data
+# (qshield-postgres-data / qshield-state) is never touched.
+#
+# Provides the host-protected KEK via a named volume (see the Alpha Closure 004
+# finding: a Windows/NTFS bind mount cannot carry POSIX 0600, so the loader would
+# correctly refuse it).
+
+services:
+  postgres:
+    container_name: qshield-cve006-postgres
+
+  qshield-daemon:
+    container_name: qshield-cve006-daemon
+    image: qshield/daemon:cve006b
+    environment:
+      QSHIELD_KEK_FILE: /run/secrets/qshield-kek
+      QSHIELD_VAULT_DIR: /var/lib/qshield/vault
+    volumes:
+      - qshield-state:/var/lib/qshield
+      # Read-only KEK delivery.
+      - qshield-kek:/run/secrets:ro
+
+volumes:
+  qshield-kek:
+    name: qshield-cve006-kek
+    external: true
+  postgres-data:
+    name: qshield-cve006-postgres-data
+  qshield-state:
+    name: qshield-cve006-state
+
+networks:
+  qshield-internal:
+    name: qshield-cve006-internal

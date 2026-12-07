@@ -1,0 +1,172 @@
+# ---------------------------------------------------------------------------
+# QuantumShield AI daemon image (Community Edition)
+#
+# *** VERIFICATION VARIANT — same runtime image, network-independent build ***
+#
+# Why this file exists
+# --------------------
+# `Dockerfile.daemon` (the release artifact) obtains its builder image
+# (`rust:1.100-bookworm`) and its `# syntax=` frontend from Docker Hub, then
+# installs system packages with apt. In the QS-V2-BOOTSTRAP-CLOSE-001
+# verification environment Docker Hub is unreachable and container egress is
+# throttled to ~1.4 KB/s, so that build cannot complete here.
+#
+# This variant performs the SAME source build with inputs staged on the host:
+#   * base image: LOCAL `debian:bookworm-slim` (already present, no pull);
+#   * Rust toolchain: the OFFICIAL rust-lang 1.100.0 x86_64-unknown-linux-gnu
+#     distribution — exactly the version pinned in `rust-toolchain.toml` —
+#     downloaded on the host and installed here with its own `install.sh`;
+#   * build deps: a locally staged .deb closure providing the C linker, libc
+#     headers and `xz-utils`;
+#   * crates: a `cargo vendor` tree produced on the host from Cargo.lock, so the
+#     dependency graph is identical to the committed lockfile;
+#   * build: `cargo build --release --locked --offline`.
+#
+# The container therefore needs NO network access at all.
+#
+# Runtime security posture is identical in intent to the release image:
+# uid 10001, no capabilities, read-only compatible, healthcheck, SIGTERM.
+#
+# Build: docker build -f deploy/docker/Dockerfile.daemon.offline \
+#            -t qshield/daemon:0.1.0-alpha.1 .
+# Preparation steps are documented in deploy/README.md.
+# ---------------------------------------------------------------------------
+
+# ---------- builder --------------------------------------------------------
+FROM debian:bookworm-slim AS builder
+
+# C linker + libc headers + xz-utils for the toolchain tarball. Installed from a
+# staged .deb closure so apt never runs.
+COPY target/debs/ /tmp/debs/
+RUN dpkg -i --force-depends /tmp/debs/*.deb > /tmp/dpkg.log 2>&1 \
+    && rm -rf /tmp/debs
+
+# Official Rust 1.100.0 — matches rust-toolchain.toml exactly.
+COPY target/toolchain/rust.tar.xz /tmp/rust.tar.xz
+RUN mkdir -p /tmp/rust \
+    && tar -xJf /tmp/rust.tar.xz -C /tmp/rust \
+    && /tmp/rust/rust-1.100.0-x86_64-unknown-linux-gnu/install.sh \
+        --prefix=/usr/local --disable-ldconfig \
+    && rm -rf /tmp/rust /tmp/rust.tar.xz \
+    && rustc --version \
+    && cargo --version
+
+ENV CARGO_NET_OFFLINE=true \
+    CARGO_HOME=/usr/local/cargo
+
+WORKDIR /build
+
+# Vendored dependency tree plus source-replacement config, produced by
+# `cargo vendor --locked` on the host from the committed Cargo.lock.
+COPY target/vendor/ vendor/
+COPY deploy/docker/cargo-config-offline.toml .cargo/config.toml
+
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates/ crates/
+COPY apps/ apps/
+COPY tests/ tests/
+
+RUN cargo build --release --locked --offline -p qshield-daemon -p qshield-cli
+
+# ---------- runtime --------------------------------------------------------
+FROM debian:bookworm-slim AS runtime
+
+LABEL org.opencontainers.image.title="QuantumShield AI daemon" \
+      org.opencontainers.image.description="Post-quantum AI security daemon (Community Edition)" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.source="https://github.com/quantumshield-ai/quantumshield" \
+      org.opencontainers.image.version="0.1.0-alpha.1"
+
+# The slim base provides glibc and tzdata at run time.
+#
+# SECURITY UPDATES (Alpha RC Fix 005):
+#   The published `debian:bookworm-slim` tag lags Debian point releases, so the
+#   image carried known-vulnerable package versions (zlib, zstd, pam). This applies
+#   the current bookworm security + point-release updates at build time and removes
+#   the package lists, which also keeps the layer small.
+#
+#   Only the OS package surface changes: the NON-ROOT user, read-only rootfs,
+#   cap_drop ALL, no-new-privileges, loopback-only exposure and the absence of any
+#   Docker socket are all unchanged.
+#
+#   `--no-install-recommends` and an explicit install list avoid pulling new
+#   binaries in; nothing is added that the daemon does not already need.
+# Security updates. The published `debian:bookworm-slim` tag lags Debian point
+# releases, so the image carried known-vulnerable package versions (zlib, zstd,
+# pam). This refreshes the embedded package metadata, then applies the current
+# bookworm + bookworm-security updates.
+#
+# SOURCES: plain-http deb.debian.org is unreachable from this build network, and
+# the slim base ships no CA bundle, so `ca-certificates` is installed first and the
+# sources are switched to HTTPS. Package lists are removed afterwards.
+#
+# Only the OS package surface changes. NON-ROOT user, read-only rootfs,
+# cap_drop ALL, no-new-privileges, loopback-only exposure and the absence of any
+# Docker socket are all unchanged, and no new service binaries are added.
+# Security updates for the runtime image.
+#
+# BACKGROUND (Alpha RC Fix 005): the published `debian:bookworm-slim` tag lags the
+# current Debian point release, so the image carried known-vulnerable package
+# versions (zlib, zstd, pam). This refreshes the embedded package metadata and
+# applies the current bookworm + bookworm-security updates.
+#
+# SOURCES: plain-http deb.debian.org is unreachable from this build network and the
+# slim base ships no CA bundle, so `ca-certificates` is installed first (with peer
+# verification disabled for that single bootstrap step only) and the sources are
+# switched to HTTPS. All later apt calls use full certificate verification.
+#
+# CVE TRIAGE 006 (Lane D) — removal of a component whose only vulnerable code path
+# is a developer CLI:
+#   CVE-2025-69720 (ncurses) — ncurses-bin ships the utility binaries
+#   (infocmp/tic/toe/tput/...). The advisory's only affected code is
+#   /usr/bin/infocmp (analyze_string, progs/infocmp.c). The daemon never invokes
+#   these tools and nothing in the image references them; `analyze_string` is NOT
+#   exported by libtinfo.so.6 (verified with `nm -D`). Purging ncurses-bin removes
+#   the entire vulnerable path. libtinfo6/ncurses-base stay installed because bash
+#   and util-linux depend on them.
+#
+#   CVE-2026-41992 (gzip) — LZH decompression. Nothing in the image consumes gzip:
+#   the daemon links only libc/libm/libgcc_s, has no process-spawning imports, and
+#   no init script or package trigger runs it.
+#
+#   Both are Debian `Essential` packages, hence --allow-remove-essential. A
+#   simulated purge (`apt-get purge -s`) shows EXACTLY these two packages are
+#   removed and nothing else, and the image still starts and serves the daemon.
+#
+# Only the OS package surface changes. NON-ROOT user, read-only rootfs,
+# cap_drop ALL, no-new-privileges, loopback-only exposure and the absence of any
+# Docker socket are all unchanged, and no service binaries are added.
+RUN set -eux; \
+    sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+        || sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list; \
+    apt-get -o Acquire::https::Verify-Peer=false update; \
+    apt-get -o Acquire::https::Verify-Peer=false install -y --no-install-recommends ca-certificates; \
+    apt-get update; \
+    apt-get upgrade -y --no-install-recommends; \
+    apt-get purge -y --allow-remove-essential ncurses-bin gzip; \
+    apt-get -y autoremove --purge; \
+    rm -rf /var/lib/apt/lists/*
+
+RUN groupadd --gid 10001 qshield \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin qshield
+
+COPY --from=builder /build/target/release/qshield-daemon /usr/local/bin/qshield-daemon
+COPY --from=builder /build/target/release/qshield /usr/local/bin/qshield
+
+RUN mkdir -p /var/lib/qshield && chown qshield:qshield /var/lib/qshield
+
+USER 10001:10001
+WORKDIR /var/lib/qshield
+
+ENV QSHIELD_ENV=production \
+    QSHIELD_LOG=info \
+    QSHIELD_BIND_ADDR=0.0.0.0:7847 \
+    QSHIELD_ALLOW_NON_LOOPBACK=true
+
+EXPOSE 7847
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+    CMD ["/usr/local/bin/qshield", "health"]
+
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["/usr/local/bin/qshield-daemon"]

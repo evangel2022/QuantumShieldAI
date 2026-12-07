@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Compose override for Alpha Closure E2E runs (Lane F).
+#
+# WHY THIS EXISTS
+#   deploy/docker-compose.yml hardcodes container, network and volume names
+#   (qshield-postgres, qshield-postgres-data, qshield-state, qshield-internal).
+#   Running an E2E against it would reuse — and potentially overwrite — an
+#   operator's existing data. That is forbidden.
+#
+#   This override renames EVERY resource so an E2E run is fully isolated:
+#
+#     docker compose -p qshield-e2e \
+#       -f deploy/docker-compose.yml -f deploy/docker-compose.e2e.yml up -d
+#
+#   Nothing here changes the production topology; it only renames resources and
+#   points the daemon at the locally-built offline image.
+#
+# NOTE: `docker compose down` on this override removes only the isolated
+# resources. User volumes named qshield-postgres-data / qshield-state are never
+# referenced by it.
+
+services:
+  postgres:
+    container_name: qshield-e2e-postgres
+
+  qshield-daemon:
+    container_name: qshield-e2e-daemon
+    image: qshield/daemon:0.1.0-alpha.1
+
+volumes:
+  postgres-data:
+    name: qshield-e2e-postgres-data
+  qshield-state:
+    name: qshield-e2e-state
+
+networks:
+  qshield-internal:
+    name: qshield-e2e-internal
