@@ -83,6 +83,38 @@ QuantumShield AI 是一个带有终端界面的**后量子 AI 安全守护进程
 
 *图 1 — Overview 页面：守护进程标识、运行时计数器与子系统健康。*
 
+### 后量子算法与网关
+
+![PQC 页面](docs/images/pqc.png)
+
+*图 2 — PQC 页面：算法清单，每个算法都标注了它所实现的标准与验证它的测试向量。*
+
+![Gateway 页面](docs/images/gateway.png)
+
+*图 3 — Gateway 页面：组合式请求表单。在此提交才会写入审计事件——这是 TUI 中唯一的写入路径。*
+
+![Gateway 结果](docs/images/gateway-result.png)
+
+*图 4 — Gateway 结果：守护进程的判定被原样展示，拒绝时也会显示原因。*
+
+![请求详情](docs/images/gateway-request.png)
+
+*图 5 — 请求详情：凭证从文件加载而非手动输入，因此不会留在 shell 历史中。*
+
+### 身份、审计与帮助
+
+![Agent 页面](docs/images/agent.png)
+
+*图 6 — Agent 页面：已注册身份、其签名密钥以及适用于它的策略规则。*
+
+![Audit 页面](docs/images/audit.png)
+
+*图 7 — Audit 页面：链长、链头哈希、签名状态与实时事件日志。分状态计数让拒绝也可见，而不只是成功。*
+
+![Help 页面](docs/images/help.png)
+
+*图 8 — Help 页面：键盘参考与构建信息。*
+
 用 `1`–`6`、`Tab`/`Shift-Tab` 或 `n`/`p` 切换页面；用 `q`、`Esc` 或 `Ctrl+C` 退出。最低支持 80×24 终端。
 
 ---

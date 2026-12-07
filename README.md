@@ -1,6 +1,6 @@
-﻿# QuantumShield AI
+# QuantumShield AI
 
-**English** 璺?[缁犫偓娴ｆ挷鑵戦弬鍢?README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
 
 > **Status: Alpha (Community Edition).** This is a pre-release build for evaluation
 > and acceptance testing. It is not a production system, and it is not
@@ -9,8 +9,8 @@
 QuantumShield AI is a post-quantum AI security daemon with a terminal user
 interface. It puts a policy-enforcing gateway in front of AI model calls: every
 request passes identity checks, authorization, content inspection, rate limiting
-and an egress gate before any provider is contacted, and every decision 閳?allowed
-or denied 閳?is written to a cryptographically signed, hash-chained audit log.
+and an egress gate before any provider is contacted, and every decision — allowed
+or denied — is written to a cryptographically signed, hash-chained audit log.
 
 Everything runs locally. Nothing leaves your machine unless you explicitly enable
 egress.
@@ -19,19 +19,19 @@ egress.
 
 ## Key features
 
-- **Post-quantum cryptography** 閳?ML-KEM-768 (FIPS 203) and ML-DSA-65 (FIPS 204)
+- **Post-quantum cryptography** — ML-KEM-768 (FIPS 203) and ML-DSA-65 (FIPS 204)
   from RustCrypto, validated against NIST ACVP vectors.
-- **Default-deny gateway** 閳?no request is served without an explicit policy rule.
-- **Egress disabled by default** 閳?the daemon cannot reach an external provider
+- **Default-deny gateway** — no request is served without an explicit policy rule.
+- **Egress disabled by default** — the daemon cannot reach an external provider
   unless an operator turns egress on.
-- **Signed audit chain** 閳?SHA-256 hash chain with ML-DSA-65 signatures; historical
+- **Signed audit chain** — SHA-256 hash chain with ML-DSA-65 signatures; historical
   events remain verifiable after restarts.
-- **Content inspection** 閳?prompt-injection and secret-leak (DLP) detection before
+- **Content inspection** — prompt-injection and secret-leak (DLP) detection before
   the provider hop.
 - **Token-bucket rate limiting** per agent.
-- **Six-page TUI** 閳?health, algorithms, gateway, identity, audit and help, with a
+- **Six-page TUI** — health, algorithms, gateway, identity, audit and help, with a
   built-in request form.
-- **Least-privilege database access** 閳?the daemon connects as `qshield_app`, which
+- **Least-privilege database access** — the daemon connects as `qshield_app`, which
   cannot perform DDL and is not a member of the owner role.
 
 ---
@@ -57,9 +57,25 @@ repository.
 ## Architecture overview
 
 ```
-        閳瑰备鏀㈤埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞?        閳?  TUI    閳? six pages, loopback only
-        閳规柡鏀㈤埞鈧埞鈧埞鈧埞顑芥敘閳光偓閳光偓閳光偓閳光偓閳?             閳?JSON-lines protocol (TCP, loopback)
-        閳瑰备鏀㈤埞鈧埞鈧埞鈧埢灏栨敘閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳?        閳?           qshield-daemon                    閳?        閳?                                             閳?        閳? validate 閳?authenticate 閳?authorize          閳?        閳?      閳?security inspection 閳?rate limit      閳?        閳?      閳?egress gate 閳?provider 閳?audit        閳?        閳?                                             閳?        閳? audit signing key 閳光偓閳光偓 wrapped by host KEK     閳?        閳规柡鏀㈤埞鈧埞鈧埞鈧埞顑芥敘閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳诡兘鏀㈤埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞?             閳?                             閳?        閳瑰备鏀㈤埞鈧埞鈧埞鈧埢灏栨敘閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳?             閳瑰备鏀㈤埞鈧埞鈧埞鈧埞鈧埞鈧埢灏栨敘閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳?        閳?PostgreSQL  閳?             閳? StubProvider 閳?        閳?(audit,     閳?             閳? (offline)    閳?        閳? keys)      閳?             閳规柡鏀㈤埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞?        閳规柡鏀㈤埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞鈧埞?```
+        +----------+
+        |   TUI    |  six pages, terminal
+        +----+-----+
+             |  JSON-lines protocol (TCP, loopback)
+        +----v------------------------------------+
+        |            qshield-daemon               |
+        |                                         |
+        |  validate -> authenticate -> authorize  |
+        |    -> security inspection -> rate limit |
+        |    -> egress gate -> provider -> audit  |
+        |                                         |
+        |  audit signing key  --  sealed by KEK   |
+        +----+------------------------+-----------+
+             |                        |
+        +----v--------+          +----v---------+
+        | PostgreSQL  |          | StubProvider |
+        | (audit,keys)|          |  (offline)   |
+        +-------------+          +--------------+
+```
 
 Every gate fails closed: a failure at any stage denies the request, and the denial
 is itself audited. The audit append is the **last** step, and a signing failure is
@@ -85,10 +101,48 @@ database.
 
 ![Overview page](docs/images/overview.png)
 
-*Figure 1 閳?Overview page: daemon identity, runtime counters and subsystem health.*
+*Figure 1 — Overview page: daemon identity, runtime counters and subsystem health.*
 
-Navigate with `1`閳ユ彵6`, `Tab`/`Shift-Tab` or `n`/`p`; quit with `q`, `Esc` or
-`Ctrl+C`. The minimum supported terminal is 80鑴?4.
+### Post-quantum algorithms and gateway
+
+![PQC page](docs/images/pqc.png)
+
+*Figure 2 — PQC page: the algorithm inventory, each entry tied to the standard it
+implements and the test vectors that exercise it.*
+
+![Gateway page](docs/images/gateway.png)
+
+*Figure 3 — Gateway page: the composed request form. Submitting here is what writes
+an audit event — the form is the only write path in the TUI.*
+
+![Gateway result](docs/images/gateway-result.png)
+
+*Figure 4 — Gateway result: the daemon's verdict is displayed verbatim, including the
+reason when a gate denies.*
+
+![Agent and policy](docs/images/gateway-request.png)
+
+*Figure 5 — Request detail: the credential is loaded from a file rather than typed, so
+it never lands in shell history.*
+
+### Identity, audit and help
+
+![Agent page](docs/images/agent.png)
+
+*Figure 6 — Agent page: the registered identity, its signing keys and the policy rules
+that apply to it.*
+
+![Audit page](docs/images/audit.png)
+
+*Figure 7 — Audit page: chain length, head hash, signing status and a live event log.
+The counts per state make denials visible, not just successes.*
+
+![Help page](docs/images/help.png)
+
+*Figure 8 — Help page: keyboard reference and build information.*
+
+Navigate with `1`–`6`, `Tab`/`Shift-Tab` or `n`/`p`; quit with `q`, `Esc` or
+Ctrl+C. The minimum supported terminal is 80×24.
 
 ---
 
@@ -147,14 +201,14 @@ cargo test --workspace
 
 ## First-run workflow
 
-1. **Start the stack** 閳?`start-uat.cmd`, wait for `OVERALL: HEALTHY`.
-2. **Obtain the demo credential** 閳?run `get-credential.cmd` in `dist/uat-002/`. The
+1. **Start the stack** — `start-uat.cmd`, wait for `OVERALL: HEALTHY`.
+2. **Obtain the demo credential** — run `get-credential.cmd` in `dist/uat-002/`. The
    token is printed to the terminal **once** and is never written to any log.
-3. **Open the TUI** 閳?`open-tui.cmd`, press `3` for Gateway.
-4. **Submit a request** 閳?press `Enter`, then `F2` to load the credential from
+3. **Open the TUI** — `open-tui.cmd`, press `3` for Gateway.
+4. **Submit a request** — press `Enter`, then `F2` to load the credential from
    `current-credential.txt`, type a prompt, press `Enter`.
-5. **Read the result** 閳?the panel reports the daemon's verdict verbatim.
-6. **Inspect the audit trail** 閳?press `5`.
+5. **Read the result** — the panel reports the daemon's verdict verbatim.
+6. **Inspect the audit trail** — press `5`.
 
 Step-by-step detail, with expected output at every stage, is in
 **[docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)**.
@@ -168,7 +222,7 @@ Step-by-step detail, with expected output at every stage, is in
 | **[Getting Started](docs/GETTING-STARTED.md)** | Complete first-run tutorial |
 | **[User Guide](docs/USER-GUIDE.md)** | Every TUI page in detail |
 | **[Troubleshooting](docs/TROUBLESHOOTING.md)** | Symptoms, causes, safe fixes |
-| **[缁犫偓娴ｆ挷鑵戦弬鍥ㄦ瀮濡楊枺(README.zh-CN.md)** | Full Chinese documentation |
+| **[简体中文](README.zh-CN.md)** | Full Chinese documentation |
 
 ---
 
@@ -181,7 +235,7 @@ Historical acceptance results for the **UAT-002** build:
 
 | Check | Result |
 |---|---|
-| UAT scenarios (UAT-01 閳?UAT-12) | 12 / 12 passed |
+| UAT scenarios (UAT-01 — UAT-12) | 12 / 12 passed |
 | Workspace tests | 486 passed, 0 failed |
 | `cargo clippy --workspace --all-targets -- -D warnings` | 0 warnings |
 | `cargo fmt --all -- --check` | passed |
@@ -210,7 +264,7 @@ credential file).
 - Container runs non-root with a read-only root filesystem, `cap_drop: ALL`,
   `no-new-privileges` and no Docker socket.
 
-**Known limitations** 閳?please read these before evaluating:
+**Known limitations** — please read these before evaluating:
 
 - **Alpha quality.** Not a production security boundary.
 - **Not FIPS-validated.** ACVP vector coverage is not a certification.
@@ -235,7 +289,7 @@ declaration is in [`Cargo.toml`](Cargo.toml).
 
 Copyright 2026 Lei Meng.
 
-Third-party dependencies remain under their own licenses 鈥?see
+Third-party dependencies remain under their own licenses — see
 [`CONTRIBUTING.md`](CONTRIBUTING.md#6-licensing-and-third-party-attribution).
 
 ---
