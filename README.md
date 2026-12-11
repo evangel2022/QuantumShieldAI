@@ -15,6 +15,14 @@ or denied — is written to a cryptographically signed, hash-chained audit log.
 Everything runs locally. Nothing leaves your machine unless you explicitly enable
 egress.
 
+### 📬 Contact & Collaboration
+
+**Project Author: Lei Meng**
+
+For project inquiries, technical discussions, collaboration opportunities, or feedback, feel free to contact:
+
+**✉️ [evangel2022@163.com](mailto:evangel2022@163.com)**
+
 ---
 
 ## Key features
